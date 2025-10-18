@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Foqus | Estilo y Bienestar Visual</title>
+  <meta name="description" content="Foqus: Gafas y accesorios para humanos y gatos urbanos. Asesoría, moda y salud visual."/>
+
+  <style>
+    :root{
+      --bg:#faf9f7; --panel:#ffffff; --card:#f5f5f5;
+      --text:#2c2c2c; --muted:#5b5b5b; --accent:#2cb67d;
+      --ok:#2cb67d; --warn:#ff6b6b; --info:#3d63dd; --border:#dcdcdc;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px}
+    header{background:var(--panel);padding:20px;border-radius:16px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+    h1{margin:0;color:var(--accent)} p{margin:4px 0;color:var(--muted)}
+    select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+    #productos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .producto{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+    .producto img{width:100%;height:240px;object-fit:cover;border-radius:8px}
+    .button{background:var(--ok);border:none;color:#fff;padding:10px;border-radius:8px;cursor:pointer;font-weight:600}
+    .carrito{background:var(--panel);padding:18px;border-radius:12px;margin-top:26px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+    #lista-carrito{list-style:none;padding:0;margin:10px 0 0}
+    #lista-carrito li{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:6px;padding:4px 8px;cursor:pointer}
+    .remove{background:var(--warn);color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer}
+    .totales p{margin:6px 0}.totales .total{font-size:18px;font-weight:bold}
+    .acciones{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    .vaciar{background:var(--warn);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .finalizar{background:var(--info);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .pago{margin-top:16px;background:var(--card);padding:12px;border-radius:10px}
+    .hint{background:#f1f1f1;border:1px dashed var(--border);padding:10px;border-radius:8px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Foqus 🐱👓</h1>
+    <p>Estilo y bienestar visual para gatos urbanos y sus dueños.</p>
+    <div class="filtros">
+      <label for="categoria">Filtrar por categoría:</label>
+      <select id="categoria">
+        <option value="todos">Todos</option>
+        <option value="Humanos">Gafas para humanos</option>
+        <option value="Felinos">Accesorios felinos</option>
+        <option value="Cuidado">Kits de limpieza</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="productos"></section>
+
+    <section class="carrito">
+      <h2>🛒 Carrito</h2>
+      <p><strong>Productos en carrito: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito"></ul>
+
+      <div class="totales">
+        <p>Subtotal: <strong id="subtotal-text">$0</strong></p>
+        <p>Descuento: <strong id="descuento-text">$0</strong></p>
+        <p>Impuestos: <strong id="impuestos-text">$0</strong></p>
+        <p class="total">Total: <strong id="total-text">$0</strong></p>
+      </div>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">🧼 Vaciar</button>
+        <button id="btn-finalizar" class="finalizar">✅ Finalizar</button>
+      </div>
+
+      <div class="pago">
+        <h3>💳 Método de pago</h3>
+        <div id="paypal-button-container" style="display:none"></div>
+        <p class="hint">Prueba con PayPal sandbox. (client-id=sb)</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=COP"></script>
+
+  <script>
+  const MONEDA='COP',LOCALE='es-CO',TAX_RATE=0.0,DESCUENTO=0.0;
+  const productos=[
+    {id:1,nombre:"Gafas Urban Cat",precio:180000,categoria:"Humanos",img:"https://images.unsplash.com/photo-1591076482161-1b1cfb2b1ccf"},
+    {id:2,nombre:"Montura Minimalista",precio:210000,categoria:"Humanos",img:"https://images.unsplash.com/photo-1611078489935-0e08a84b4b53"},
+    {id:3,nombre:"Collar reflectivo",precio:45000,categoria:"Felinos",img:"https://images.unsplash.com/photo-1616469828280-7c0d2fbc71c4"},
+    {id:4,nombre:"Juguete interactivo FoqusBall",precio:35000,categoria:"Felinos",img:"https://images.unsplash.com/photo-1601758123927-196a3db5e4f6"},
+    {id:5,nombre:"Kit limpieza de lentes",precio:38000,categoria:"Cuidado",img:"https://images.unsplash.com/photo-1606312619041-7a72b6e2a0de"},
+    {id:6,nombre:"Toallitas antiempañantes",precio:29000,categoria:"Cuidado",img:"https://images.unsplash.com/photo-1583227925403-9a9b989d48d8"}
+  ];
+  let carrito=new Map();
+  const el={prods:document.getElementById('productos'),lista:document.getElementById('lista-carrito'),
+  subtotal:subtotal=document.getElementById('subtotal-text'),impuestos:document.getElementById('impuestos-text'),
+  descuento:document.getElementById('descuento-text'),total:document.getElementById('total-text'),
+  cantidad:document.getElementById('cantidad-carrito'),select:document.getElementById('categoria'),
+  paypal:document.getElementById('paypal-button-container'),vaciar:document.getElementById('btn-vaciar'),
+  finalizar:document.getElementById('btn-finalizar')};
+  const money=new Intl.NumberFormat(LOCALE,{style:'currency',currency:MONEDA});
+
+  function renderProductos(lista){
+    el.prods.innerHTML='';
+    lista.forEach(p=>{
+      const card=document.createElement('article');
+      card.className='producto';
+      card.innerHTML=`<img src="${p.img}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/300x300?text=Foqus';">
+      <h3>${p.nombre}</h3><p><strong>${money.format(p.precio)}</strong></p>
+      <button class="button" data-add="${p.id}">Agregar</button>`;
+      el.prods.appendChild(card);
+    });
+  }
+
+  function filtrar(){
+    const sel=el.select.value;
+    const data=sel==='todos'?productos:productos.filter(p=>p.categoria===sel);
+    renderProductos(data);
+    localStorage.setItem('filtro_categoria',sel);
+  }
+
+  function persist(){localStorage.setItem('carrito',JSON.stringify([...carrito]));}
+  function load(){const data=localStorage.getItem('carrito');if(data)carrito=new Map(JSON.parse(data));}
+
+  function totales(){
+    const subtotal=[...carrito.values()].reduce((a,i)=>a+i.precio*i.cantidad,0);
+    const desc=Math.min(DESCUENTO,subtotal);
+    const base=subtotal-desc;
+    const impuestos=+(base*TAX_RATE).toFixed(2);
+    const total=+(base+impuestos).toFixed(2);
+    const cantidad=[...carrito.values()].reduce((a,i)=>a+i.cantidad,0);
+    return{subtotal,descuento:desc,impuestos,total,cantidad};
+  }
+
+  function pintarCarrito(){
+    el.lista.innerHTML='';
+    carrito.forEach(it=>{
+      const li=document.createElement('li');
+      li.innerHTML=`<span>${it.nombre} - ${money.format(it.precio)} x ${it.cantidad}</span>
+      <div class="qty"><button data-dec="${it.id}">−</button><span>${it.cantidad}</span><button data-inc="${it.id}">+</button><button class="remove" data-del="${it.id}">❌</button></div>`;
+      el.lista.appendChild(li);
+    });
+    const {subtotal,descuento,impuestos,total,cantidad}=totales();
+    el.subtotal.textContent=money.format(subtotal);
+    el.descuento.textContent=money.format(descuento);
+    el.impuestos.textContent=money.format(impuestos);
+    el.total.textContent=money.format(total);
+    el.cantidad.textContent=cantidad;
+    el.paypal.style.display=total>0?'block':'none';
+    renderPayPal(total);
+  }
+
+  function add(id){const p=productos.find(x=>x.id===id);if(!p)return;
+    const it=carrito.get(id);if(it)it.cantidad++;else carrito.set(id,{...p,cantidad:1});
+    persist();pintarCarrito();}
+  function dec(id){const it=carrito.get(id);if(!it)return;it.cantidad--;if(it.cantidad<=0)carrito.delete(id);persist();pintarCarrito();}
+  function del(id){carrito.delete(id);persist();pintarCarrito();}
+
+  function renderPayPal(total){
+    if(!window.paypal)return;
+    el.paypal.innerHTML='';
+    paypal.Buttons({
+      createOrder:(data,actions)=>actions.order.create({
+        purchase_units:[{amount:{value:total.toFixed(2),currency_code:MONEDA}}]
+      }),
+      onApprove:(data,actions)=>actions.order.capture().then(()=>{alert('¡Gracias por tu compra!');carrito.clear();persist();pintarCarrito();})
+    }).render('#paypal-button-container');
+  }
+
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('[data-add]');if(a)add(+a.dataset.add);
+    const i=e.target.closest('[data-inc]');if(i)add(+i.dataset.inc);
+    const d=e.target.closest('[data-dec]');if(d)dec(+d.dataset.dec);
+    const x=e.target.closest('[data-del]');if(x)del(+x.dataset.del);
+  });
+  el.select.addEventListener('change',filtrar);
+  el.vaciar.addEventListener('click',()=>{if(confirm('¿Vaciar carrito?')){carrito.clear();persist();pintarCarrito();}});
+  el.finalizar.addEventListener('click',()=>{if(carrito.size===0)return alert('Carrito vacío');alert('Pedido confirmado (simulado)');carrito.clear();persist();pintarCarrito();});
+
+  (function init(){load();filtrar();pintarCarrito();})();
+  </script>
+</body>
+</html>
